@@ -11,6 +11,7 @@ namespace.
 - **yeet** — Fast commit-and-push. Usage: `/yeet "message"` or `/yeet` to auto-generate.
 - **simplify-code-review-and-cleanup** — Review current changes for reuse, quality, and efficiency, then clean them up.
 - **super-review** — Run an extremely strict maintainability review for abstraction quality, giant files, and spaghetti-condition growth. Inspired by the concept of a "thermo-nuclear code quality review" https://github.com/cursor/plugins/blob/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md
+- **deep-research** — Run iterative, source-backed research and compile substantial investigations into polished, mobile-readable HTML reports.
 
 ## Agent Skills CLI
 

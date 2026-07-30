@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deep Research"
+  short_description: "Run iterative source-backed research reports"
+  default_prompt: "Use $deep-research to research this question thoroughly and produce a source-backed report."
