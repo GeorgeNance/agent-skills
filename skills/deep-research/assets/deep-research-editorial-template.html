@@ -282,45 +282,36 @@
       max-height: calc(100vh - 7rem);
       overflow-x: hidden;
       overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: transparent transparent;
-      transition: scrollbar-color 180ms ease;
+      scrollbar-width: none;
       padding: 1rem 0.85rem;
       border-left: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.78rem;
     }
 
-    /* Keep the long TOC usable without leaving a fat visual rail on screen.
-       It appears while scrolling, or when pointer/keyboard interaction needs it. */
+    /* Native scrollbar tracks can flash or reserve a gutter while scrolling.
+       Hide them and render a small overlay thumb only during active TOC scroll. */
     .toc::-webkit-scrollbar {
-      width: 7px;
+      display: none;
     }
 
-    .toc::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .toc::-webkit-scrollbar-thumb {
+    .toc-scroll-indicator {
+      position: absolute;
+      top: 0;
+      right: 0.28rem;
+      width: 4px;
+      min-height: 24px;
       border-radius: 99px;
-      background-color: transparent;
-      transition: background-color 180ms ease;
-    }
-
-    .toc:hover,
-    .toc:focus-within,
-    .toc.is-scrolling {
-      scrollbar-color: color-mix(in srgb, var(--faint) 65%, transparent) transparent;
-    }
-
-    .toc:hover::-webkit-scrollbar-thumb,
-    .toc:focus-within::-webkit-scrollbar-thumb,
-    .toc.is-scrolling::-webkit-scrollbar-thumb {
       background: color-mix(in srgb, var(--faint) 65%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease-out;
+      will-change: opacity, transform;
     }
 
-    .toc:hover::-webkit-scrollbar-thumb:hover {
-      background: var(--muted);
+    .toc.is-scrolling .toc-scroll-indicator,
+    .toc:focus-within .toc-scroll-indicator {
+      opacity: 0.72;
     }
 
     .toc:focus-visible,
@@ -347,7 +338,7 @@
       color: var(--muted);
       text-decoration: none;
       line-height: 1.38;
-      transition: color 0.18s ease, background 0.18s ease, padding-left 0.18s ease;
+      transition: color 100ms linear, background-color 100ms linear;
     }
 
     .toc a::before {
@@ -367,7 +358,6 @@
     .toc a:hover {
       color: var(--accent-strong);
       background: var(--accent-soft);
-      padding-left: 1rem;
     }
 
     .toc a:hover::before {
@@ -379,7 +369,6 @@
       color: var(--accent);
       background: var(--accent-soft);
       font-weight: 750;
-      padding-left: 1rem;
     }
 
     .toc a.active::before {
@@ -391,11 +380,6 @@
       padding-left: 1.25rem;
       font-size: 0.74rem;
       color: var(--faint);
-    }
-
-    .toc a.sub:hover,
-    .toc a.sub.active {
-      padding-left: 1.42rem;
     }
 
     .report {
@@ -947,14 +931,37 @@
 
     const toc = document.querySelector(".toc");
     if (toc) {
+      const indicator = document.createElement("span");
+      indicator.className = "toc-scroll-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      toc.append(indicator);
+      toc.tabIndex = 0;
+
       let tocScrollTimer;
-      toc.addEventListener("scroll", () => {
+      function updateTocIndicator() {
+        const visibleRatio = toc.clientHeight / toc.scrollHeight;
+        const trackHeight = Math.max(0, toc.clientHeight - 8);
+        const thumbHeight = Math.min(trackHeight, Math.max(24, Math.round(trackHeight * visibleRatio)));
+        const scrollRange = toc.scrollHeight - toc.clientHeight;
+        const travel = Math.max(0, trackHeight - thumbHeight);
+        const offset = scrollRange ? 4 + travel * (toc.scrollTop / scrollRange) : 4;
+        indicator.style.height = `${thumbHeight}px`;
+        indicator.style.transform = `translateY(${offset}px)`;
+      }
+
+      function showTocIndicator() {
         toc.classList.add("is-scrolling");
         window.clearTimeout(tocScrollTimer);
-        tocScrollTimer = window.setTimeout(() => {
-          toc.classList.remove("is-scrolling");
-        }, 700);
+        tocScrollTimer = window.setTimeout(() => toc.classList.remove("is-scrolling"), 500);
+      }
+
+      updateTocIndicator();
+      toc.addEventListener("scroll", () => {
+        updateTocIndicator();
+        showTocIndicator();
       }, { passive: true });
+      window.addEventListener("resize", updateTocIndicator, { passive: true });
+      if ("ResizeObserver" in window) new ResizeObserver(updateTocIndicator).observe(toc);
     }
 
     const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
