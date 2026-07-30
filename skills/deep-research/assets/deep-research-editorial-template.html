@@ -280,11 +280,51 @@
       top: 5rem;
       display: block;
       max-height: calc(100vh - 7rem);
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
       padding: 1rem 0.85rem;
       border-left: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.78rem;
+    }
+
+    /* Keep the long TOC usable without leaving a fat visual rail on screen.
+       It appears while scrolling, or when pointer/keyboard interaction needs it. */
+    .toc::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .toc::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .toc::-webkit-scrollbar-thumb {
+      border-radius: 99px;
+      background: transparent;
+    }
+
+    .toc:hover,
+    .toc:focus-within,
+    .toc.is-scrolling {
+      scrollbar-color: color-mix(in srgb, var(--faint) 65%, transparent) transparent;
+    }
+
+    .toc:hover::-webkit-scrollbar-thumb,
+    .toc:focus-within::-webkit-scrollbar-thumb,
+    .toc.is-scrolling::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--faint) 65%, transparent);
+    }
+
+    .toc:hover::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    .toc:focus-visible,
+    .toc a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }
 
     .toc-title {
@@ -902,6 +942,18 @@
         actions[action]?.();
       });
     });
+
+    const toc = document.querySelector(".toc");
+    if (toc) {
+      let tocScrollTimer;
+      toc.addEventListener("scroll", () => {
+        toc.classList.add("is-scrolling");
+        window.clearTimeout(tocScrollTimer);
+        tocScrollTimer = window.setTimeout(() => {
+          toc.classList.remove("is-scrolling");
+        }, 700);
+      }, { passive: true });
+    }
 
     const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
     const tocById = new Map();

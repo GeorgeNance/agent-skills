@@ -96,6 +96,9 @@ The report should keep [citations](https://example.com/report) close to claims.
         self.assertIn('href="#report-content">Skip to report</a>', html)
         self.assertIn('id="report-content" class="report"', html)
         self.assertIn('rel="noopener noreferrer nofollow"', html)
+        self.assertIn('scrollbar-width: thin', html)
+        self.assertIn('.toc.is-scrolling', html)
+        self.assertIn('tocScrollTimer', html)
         self.assertNotIn("<script>alert", html)
         self.assertIn("&lt;script&gt;alert", html)
 
