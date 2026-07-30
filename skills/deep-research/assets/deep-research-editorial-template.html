@@ -284,6 +284,7 @@
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: transparent transparent;
+      transition: scrollbar-color 180ms ease;
       padding: 1rem 0.85rem;
       border-left: 1px solid var(--border);
       color: var(--muted);
@@ -293,7 +294,7 @@
     /* Keep the long TOC usable without leaving a fat visual rail on screen.
        It appears while scrolling, or when pointer/keyboard interaction needs it. */
     .toc::-webkit-scrollbar {
-      width: 5px;
+      width: 7px;
     }
 
     .toc::-webkit-scrollbar-track {
@@ -302,7 +303,8 @@
 
     .toc::-webkit-scrollbar-thumb {
       border-radius: 99px;
-      background: transparent;
+      background-color: transparent;
+      transition: background-color 180ms ease;
     }
 
     .toc:hover,
