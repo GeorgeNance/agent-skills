@@ -50,9 +50,7 @@ For high-stakes topics such as medical, legal, financial, safety, security, or c
 
 ## Local Empirical Audits
 
-When users ask for a deep-research-style report over local systems, installed models, tools, or harnesses, treat the local measurements as the primary evidence rather than forcing web research. Discover the target set, dedupe aliases/duplicates, run a reproducible probe, save raw transcripts/data, synthesize findings, and render the same polished HTML artifact with `scripts/render_report.py`.
-
-For local LLM/model behavior audits, follow [references/local-empirical-audits.md](references/local-empirical-audits.md) and [references/local-llm-behavior-audits.md](references/local-llm-behavior-audits.md): record prompts and responses, reject format-dodging with a bounded follow-up, report behavioral/value priors rather than literal model “beliefs,” keep visual tables phone-readable, and verify the HTML plus raw artifacts before replying.
+When the research question concerns local systems, installed models, tools, or harnesses, treat reproducible local measurements as primary evidence rather than forcing web research. Discover the target set, deduplicate aliases or duplicate installations, run a reproducible probe, save raw transcripts/data, synthesize findings, and render the same polished HTML artifact with `scripts/render_report.py`. Follow [references/local-empirical-audits.md](references/local-empirical-audits.md) for a generic artifact and verification pattern.
 
 ## Output Shape
 
