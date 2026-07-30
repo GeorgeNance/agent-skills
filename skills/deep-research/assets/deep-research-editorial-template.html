@@ -296,9 +296,11 @@
     }
 
     .toc-scroll-indicator {
-      position: absolute;
+      /* Keep this outside the scrolling contents: an absolutely-positioned
+         child would scroll away with the links before its translate applies. */
+      position: fixed;
       top: 0;
-      right: 0.28rem;
+      left: 0;
       width: 4px;
       min-height: 24px;
       border-radius: 99px;
@@ -309,8 +311,7 @@
       will-change: opacity, transform;
     }
 
-    .toc.is-scrolling .toc-scroll-indicator,
-    .toc:focus-within .toc-scroll-indicator {
+    .toc-scroll-indicator.is-visible {
       opacity: 0.72;
     }
 
@@ -934,34 +935,58 @@
       const indicator = document.createElement("span");
       indicator.className = "toc-scroll-indicator";
       indicator.setAttribute("aria-hidden", "true");
-      toc.append(indicator);
+      document.body.append(indicator);
       toc.tabIndex = 0;
 
       let tocScrollTimer;
+      let tocIndicatorFrame = 0;
       function updateTocIndicator() {
+        const tocRect = toc.getBoundingClientRect();
         const visibleRatio = toc.clientHeight / toc.scrollHeight;
         const trackHeight = Math.max(0, toc.clientHeight - 8);
         const thumbHeight = Math.min(trackHeight, Math.max(24, Math.round(trackHeight * visibleRatio)));
         const scrollRange = toc.scrollHeight - toc.clientHeight;
         const travel = Math.max(0, trackHeight - thumbHeight);
         const offset = scrollRange ? 4 + travel * (toc.scrollTop / scrollRange) : 4;
+        indicator.hidden = !scrollRange;
         indicator.style.height = `${thumbHeight}px`;
+        indicator.style.left = `${tocRect.right - 8}px`;
+        indicator.style.top = `${tocRect.top}px`;
         indicator.style.transform = `translateY(${offset}px)`;
+      }
+
+      function scheduleTocIndicatorUpdate() {
+        if (tocIndicatorFrame) return;
+        tocIndicatorFrame = window.requestAnimationFrame(() => {
+          tocIndicatorFrame = 0;
+          updateTocIndicator();
+        });
       }
 
       function showTocIndicator() {
         toc.classList.add("is-scrolling");
+        indicator.classList.add("is-visible");
         window.clearTimeout(tocScrollTimer);
-        tocScrollTimer = window.setTimeout(() => toc.classList.remove("is-scrolling"), 500);
+        tocScrollTimer = window.setTimeout(() => {
+          toc.classList.remove("is-scrolling");
+          if (!toc.matches(":focus-within")) indicator.classList.remove("is-visible");
+        }, 500);
       }
 
       updateTocIndicator();
       toc.addEventListener("scroll", () => {
-        updateTocIndicator();
+        scheduleTocIndicatorUpdate();
         showTocIndicator();
       }, { passive: true });
-      window.addEventListener("resize", updateTocIndicator, { passive: true });
-      if ("ResizeObserver" in window) new ResizeObserver(updateTocIndicator).observe(toc);
+      toc.addEventListener("focusin", () => indicator.classList.add("is-visible"));
+      toc.addEventListener("focusout", () => {
+        window.setTimeout(() => {
+          if (!toc.matches(":focus-within")) indicator.classList.remove("is-visible");
+        }, 0);
+      });
+      window.addEventListener("resize", scheduleTocIndicatorUpdate, { passive: true });
+      window.addEventListener("scroll", scheduleTocIndicatorUpdate, { passive: true });
+      if ("ResizeObserver" in window) new ResizeObserver(scheduleTocIndicatorUpdate).observe(toc);
     }
 
     const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
