@@ -9,6 +9,7 @@ import html
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -105,7 +106,7 @@ def _render_inline(text: str) -> str:
         label = html.escape(match.group(1))
         if not href:
             return label
-        return _token_store(tokens, f'<a href="{href}" target="_blank" rel="noopener noreferrer">{label}</a>')
+        return _token_store(tokens, f'<a href="{href}" target="_blank" rel="noopener noreferrer nofollow">{label}</a>')
 
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", link_repl, text)
     text = html.escape(text)
@@ -291,7 +292,11 @@ def _coerce_sources(value: Any) -> list[dict[str, Any]]:
         value = value.get("sources", [])
     if not isinstance(value, list):
         return []
-    return [item for item in value if isinstance(item, dict) and item.get("url")]
+    return [
+        item
+        for item in value
+        if isinstance(item, dict) and _safe_url(str(item.get("url", "")))
+    ]
 
 
 def render_sources(sources: list[dict[str, Any]]) -> str:
@@ -305,7 +310,7 @@ def render_sources(sources: list[dict[str, Any]]) -> str:
         title = html.escape(str(source.get("title") or source.get("url") or "Untitled source"))
         domain = html.escape(_domain(str(source.get("url", ""))) or str(source.get("url", "")))
         items.append(
-            f'<a href="{url}" target="_blank" rel="noopener noreferrer">\n'
+            f'<a href="{url}" target="_blank" rel="noopener noreferrer nofollow">\n'
             f'  <span class="source-num">{index:02d}</span>\n'
             f"  <span>{title}</span>\n"
             f'  <span class="source-domain">{domain}</span>\n'
@@ -433,10 +438,10 @@ def render_document(
     body_html, headings = markdown_to_html(body_markdown)
 
     sources = _coerce_sources(metadata.get("sources", []))
-    images = _collect_images(metadata, sources)
-    selected_hero = hero_image or metadata.get("hero_image") or (images[0] if images else "")
-    remaining_images = [image for image in images if image != selected_hero]
-    body_html = inject_section_images(body_html, remaining_images)
+    # A source's thumbnail is evidence metadata, not report artwork. Auto-loading
+    # it leaks a reader's request to a third party and can make a report's visual
+    # meaning depend on an unrelated source card. Only an explicit hero image opts in.
+    selected_hero = hero_image or metadata.get("hero_image") or ""
 
     summary_text = summary or metadata.get("summary")
     if summary_text:
@@ -472,6 +477,17 @@ def render_document(
     footer = f"Generated deep research report. {len(sources)} source{'s' if len(sources) != 1 else ''}."
     document = _replace_marked(document, "FOOTER", html.escape(footer))
     return document
+
+
+def write_document_atomic(output: Path, document: str) -> None:
+    """Replace the output only after a complete UTF-8 document is written."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=output.parent, prefix=f".{output.name}.", delete=False
+    ) as handle:
+        handle.write(document)
+        temporary = Path(handle.name)
+    temporary.replace(output)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -514,8 +530,7 @@ def main(argv: list[str] | None = None) -> int:
         hero_image=args.hero_image,
     )
     output = Path(args.out)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(document, encoding="utf-8")
+    write_document_atomic(output, document)
     print(output)
     return 0
 

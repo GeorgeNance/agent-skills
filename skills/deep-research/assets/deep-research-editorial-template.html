@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><!-- DR_TITLE_START -->Deep Research Report<!-- DR_TITLE_END --></title>
   <meta name="description" content="Editorial research report template">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'none'; img-src https: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -71,6 +73,24 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 0.7rem;
+      left: 0.7rem;
+      z-index: 50;
+      transform: translateY(-180%);
+      padding: 0.55rem 0.8rem;
+      border-radius: 0.45rem;
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
     }
 
     body::before {
@@ -721,6 +741,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#report-content">Skip to report</a>
   <nav class="toolbar" aria-label="Report actions">
     <button class="tool-button" type="button" title="Print" aria-label="Print" data-action="print">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
@@ -754,7 +775,7 @@
   <!-- DR_HERO_IMAGE_END -->
 
   <div class="layout">
-    <aside class="toc" aria-label="Table of contents">
+    <nav class="toc" aria-label="Table of contents">
       <p class="toc-title">Contents</p>
       <!-- DR_TOC_START -->
       <a href="#summary">Executive Summary</a>
@@ -764,9 +785,9 @@
       <a href="#verdict">Verdict</a>
       <a href="#sources">Sources</a>
       <!-- DR_TOC_END -->
-    </aside>
+    </nav>
 
-    <main class="report">
+    <main id="report-content" class="report" tabindex="-1">
       <!-- DR_REPORT_START -->
       <section id="summary">
         <div class="callout">

@@ -54,6 +54,7 @@ The report should keep [citations](https://example.com/report) close to claims.
                             "Rounds": 3,
                             "Model": "GPT-5",
                         },
+                        "hero_image": "https://example.com/explicit-hero.jpg",
                         "sources": [
                             {
                                 "title": "Example Report",
@@ -89,7 +90,12 @@ The report should keep [citations](https://example.com/report) close to claims.
         self.assertIn('<details class="sources" id="sources" open>', html)
         self.assertIn("example.com", html)
         self.assertIn("activeTocId", html)
-        self.assertIn("https://example.com/hero.jpg", html)
+        self.assertIn("https://example.com/explicit-hero.jpg", html)
+        self.assertNotIn("https://example.com/hero.jpg", html)
+        self.assertIn('Content-Security-Policy', html)
+        self.assertIn('href="#report-content">Skip to report</a>', html)
+        self.assertIn('id="report-content" class="report"', html)
+        self.assertIn('rel="noopener noreferrer nofollow"', html)
         self.assertNotIn("<script>alert", html)
         self.assertIn("&lt;script&gt;alert", html)
 
