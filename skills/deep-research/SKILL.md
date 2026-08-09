@@ -93,7 +93,7 @@ Use this metadata shape:
 }
 ```
 
-The renderer handles the editorial hero, metadata pills, sticky table of contents, source drawer, dark-mode CSS, scroll-aware active section highlighting, Markdown tables, and basic sanitization. Do not ask the model to write or rewrite the full HTML by hand unless the user explicitly wants custom HTML.
+The renderer handles the editorial hero, metadata pills, sticky table of contents, source drawer, dark-mode CSS, scroll-aware active section highlighting, Markdown tables, responsive images, a dependency-free image lightbox, and basic sanitization. Report and hero images automatically open in a keyboard- and touch-friendly gallery with captions, previous/next controls, swipe navigation, and focus restoration. Do not ask the model to write or rewrite the full HTML by hand unless the user explicitly wants custom HTML.
 
 ## Failure Modes
 

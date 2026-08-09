@@ -111,6 +111,58 @@ The report should keep [citations](https://example.com/report) close to claims.
         self.assertNotIn("<script>alert", html)
         self.assertIn("&lt;script&gt;alert", html)
 
+    def test_rendered_report_includes_accessible_dependency_free_lightbox(self):
+        renderer = load_renderer()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            markdown_path = tmp_path / "report.md"
+            output_path = tmp_path / "report.html"
+            markdown_path.write_text(
+                """# Illustrated Research
+
+![Factory workers](https://example.com/workers.jpg)
+
+*Workers outside the factory, 1912.*
+
+![Town center](https://example.com/town.jpg)
+""",
+                encoding="utf-8",
+            )
+
+            exit_code = renderer.main(
+                [str(markdown_path), "--out", str(output_path)]
+            )
+
+            self.assertEqual(exit_code, 0)
+            html = output_path.read_text(encoding="utf-8")
+
+        self.assertIn('id="image-lightbox"', html)
+        self.assertIn('lightbox-close', html)
+        self.assertIn('lightbox-prev', html)
+        self.assertIn('lightbox-next', html)
+        self.assertIn('class="lightbox-caption"', html)
+        self.assertIn('class="lightbox-count"', html)
+        self.assertIn('aria-modal="true"', html)
+        self.assertIn('aria-label="Previous image"', html)
+        self.assertIn('aria-label="Next image"', html)
+        self.assertEqual(html.count('class="lightbox-icon"'), 3)
+        self.assertIn('.lightbox-button .lightbox-icon', html)
+        self.assertIn('display: block;', html)
+        self.assertIn('lightbox.showModal()', html)
+        self.assertIn('event.key === "ArrowLeft"', html)
+        self.assertIn('event.key === "ArrowRight"', html)
+        self.assertIn('event.key === "Enter" || event.key === " "', html)
+        self.assertIn('lightboxImages.forEach', html)
+        self.assertIn('image.tabIndex = 0', html)
+        self.assertIn('image.setAttribute("role", "button")', html)
+        self.assertIn('if (event.target === lightbox)', html)
+        self.assertIn('event.target.classList.contains("lightbox-stage")', html)
+        self.assertIn('event.target.classList.contains("lightbox-shell")', html)
+        self.assertIn('.lightbox-meta { grid-template-columns: 1fr; padding: 0; }', html)
+        self.assertIn('.lightbox-count { grid-row: 1; text-align: center; }', html)
+        self.assertNotIn('cdn.jsdelivr.net', html)
+        self.assertNotIn('unpkg.com', html)
+
 
 if __name__ == "__main__":
     raise SystemExit(unittest.main())

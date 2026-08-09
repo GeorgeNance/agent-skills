@@ -632,6 +632,160 @@
       object-fit: cover;
     }
 
+    .report img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      margin: 1.4rem auto;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-image img:not([data-no-lightbox]),
+    .section-image img:not([data-no-lightbox]),
+    .report img:not([data-no-lightbox]) {
+      cursor: zoom-in;
+    }
+
+    .hero-image img[role="button"]:focus-visible,
+    .section-image img[role="button"]:focus-visible,
+    .report img[role="button"]:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    #image-lightbox {
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    #image-lightbox::backdrop {
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    .lightbox-shell {
+      display: grid;
+      grid-template: "stage" minmax(0, 1fr) "meta" auto / 1fr;
+      width: 100%;
+      height: 100%;
+      padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    }
+
+    .lightbox-stage {
+      grid-area: stage;
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .lightbox-image {
+      display: block;
+      max-width: min(94vw, 1600px);
+      max-height: calc(100dvh - 8rem);
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.55);
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .lightbox-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(14, 14, 17, 0.68);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .lightbox-button:hover,
+    .lightbox-button:focus-visible {
+      background: rgba(48, 48, 54, 0.92);
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .lightbox-button .lightbox-icon {
+      display: block;
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      z-index: 2;
+      top: 0.25rem;
+      right: 0.25rem;
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .lightbox-prev { left: 0.25rem; }
+    .lightbox-next { right: 0.25rem; }
+
+    .lightbox-meta {
+      grid-area: meta;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: start;
+      width: min(920px, 92vw);
+      margin: 0.8rem auto 0;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .lightbox-caption { margin: 0; }
+    .lightbox-count {
+      color: rgba(255, 255, 255, 0.6);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-image { max-width: 96vw; }
+      .lightbox-prev, .lightbox-next { top: auto; bottom: 0.25rem; transform: none; }
+      .lightbox-meta { grid-template-columns: 1fr; padding: 0; }
+      .lightbox-count { grid-row: 1; text-align: center; }
+      .lightbox-caption { grid-row: 2; font-size: 0.8rem; }
+    }
+
     .sources {
       margin-top: 3rem;
       border: 1px solid var(--border);
@@ -740,7 +894,8 @@
       body::before,
       body::after,
       .toolbar,
-      .toc {
+      .toc,
+      #image-lightbox {
         display: none;
       }
 
@@ -904,6 +1059,27 @@
     <!-- DR_FOOTER_START -->Generated research report template. Replace content, keep receipts.<!-- DR_FOOTER_END -->
   </footer>
 
+  <dialog id="image-lightbox" aria-label="Image viewer" aria-modal="true">
+    <div class="lightbox-shell">
+      <div class="lightbox-stage">
+        <img class="lightbox-image" alt="">
+        <button class="lightbox-button lightbox-close" type="button" aria-label="Close image viewer">
+          <svg class="lightbox-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg>
+        </button>
+        <button class="lightbox-button lightbox-prev" type="button" aria-label="Previous image">
+          <svg class="lightbox-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="lightbox-button lightbox-next" type="button" aria-label="Next image">
+          <svg class="lightbox-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="lightbox-meta" aria-live="polite">
+        <p class="lightbox-caption"></p>
+        <span class="lightbox-count"></span>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const actions = {
       print: () => window.print(),
@@ -929,6 +1105,99 @@
         actions[action]?.();
       });
     });
+
+    const lightbox = document.getElementById("image-lightbox");
+    const lightboxImage = lightbox.querySelector(".lightbox-image");
+    const lightboxCaption = lightbox.querySelector(".lightbox-caption");
+    const lightboxCount = lightbox.querySelector(".lightbox-count");
+    const lightboxPrev = lightbox.querySelector(".lightbox-prev");
+    const lightboxNext = lightbox.querySelector(".lightbox-next");
+    const lightboxClose = lightbox.querySelector(".lightbox-close");
+    const lightboxImages = Array.from(document.querySelectorAll(
+      ".hero-image img:not([data-no-lightbox]), .section-image img:not([data-no-lightbox]), .report img:not([data-no-lightbox])"
+    )).filter((image) => !image.closest("a"));
+    let lightboxIndex = 0;
+    let lightboxTrigger = null;
+    let pointerStartX = null;
+
+    function imageCaption(image) {
+      const figureCaption = image.closest("figure")?.querySelector("figcaption");
+      if (figureCaption?.textContent.trim()) return figureCaption.textContent.trim();
+      const next = image.parentElement?.nextElementSibling;
+      if (next?.matches("p") && next.querySelector("em")) return next.textContent.trim();
+      return image.alt || "";
+    }
+
+    function preloadLightboxNeighbor(index) {
+      if (lightboxImages.length < 2) return;
+      const neighbor = lightboxImages[(index + lightboxImages.length) % lightboxImages.length];
+      const preload = new Image();
+      preload.src = neighbor.currentSrc || neighbor.src;
+    }
+
+    function showLightboxImage(index) {
+      lightboxIndex = (index + lightboxImages.length) % lightboxImages.length;
+      const image = lightboxImages[lightboxIndex];
+      lightboxImage.src = image.currentSrc || image.src;
+      lightboxImage.alt = image.alt || "";
+      lightboxCaption.textContent = imageCaption(image);
+      lightboxCount.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+      const multiple = lightboxImages.length > 1;
+      lightboxPrev.hidden = !multiple;
+      lightboxNext.hidden = !multiple;
+      preloadLightboxNeighbor(lightboxIndex - 1);
+      preloadLightboxNeighbor(lightboxIndex + 1);
+    }
+
+    function openLightbox(index, trigger) {
+      lightboxTrigger = trigger;
+      showLightboxImage(index);
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.setAttribute("open", "");
+      lightboxClose.focus();
+    }
+
+    lightboxImages.forEach((image, index) => {
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", `${image.alt || "Image"}. Open image viewer`);
+      image.addEventListener("click", () => openLightbox(index, image));
+      image.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openLightbox(index, image);
+        }
+      });
+    });
+
+    lightboxPrev.addEventListener("click", () => showLightboxImage(lightboxIndex - 1));
+    lightboxNext.addEventListener("click", () => showLightboxImage(lightboxIndex + 1));
+    lightboxClose.addEventListener("click", () => lightbox.close());
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) lightbox.close();
+      if (event.target.classList.contains("lightbox-stage")) lightbox.close();
+      if (event.target.classList.contains("lightbox-shell")) lightbox.close();
+    });
+    lightbox.addEventListener("close", () => {
+      lightboxImage.removeAttribute("src");
+      lightboxTrigger?.focus();
+    });
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") showLightboxImage(lightboxIndex - 1);
+      if (event.key === "ArrowRight") showLightboxImage(lightboxIndex + 1);
+      if (event.key === "Home") showLightboxImage(0);
+      if (event.key === "End") showLightboxImage(lightboxImages.length - 1);
+    });
+    lightbox.addEventListener("pointerdown", (event) => {
+      if (event.isPrimary) pointerStartX = event.clientX;
+    }, { passive: true });
+    lightbox.addEventListener("pointerup", (event) => {
+      if (pointerStartX === null || !event.isPrimary) return;
+      const distance = event.clientX - pointerStartX;
+      pointerStartX = null;
+      if (Math.abs(distance) < 54) return;
+      showLightboxImage(lightboxIndex + (distance < 0 ? 1 : -1));
+    }, { passive: true });
 
     const toc = document.querySelector(".toc");
     if (toc) {
