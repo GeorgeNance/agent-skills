@@ -13,6 +13,8 @@ namespace.
 - **super-review** — Run an extremely strict maintainability review for abstraction quality, giant files, and spaghetti-condition growth. Inspired by the concept of a "thermo-nuclear code quality review" https://github.com/cursor/plugins/blob/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md
 - **deep-research** — Run iterative, source-backed research and compile substantial investigations into polished, mobile-readable HTML reports.
 
+- **autoresearch-colab** — Run autonomous Karpathy-style ML fine-tuning and evaluation loops on Google Colab via `google-colab-cli` with local pre-flight gates, foreground kernel heartbeats, fast-gate evals, and an event-driven stall/credit-cap watcher (`scripts/watch_colab.py`).
+
 ## Agent Skills CLI
 
 This repo can be installed directly with the Agent Skills CLI:
